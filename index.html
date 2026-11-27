@@ -93,48 +93,97 @@
                 <rect x="195" y="183" width="9" height="9" rx="2.5" fill="#64d2ff"/>
                 <rect x="208" y="183" width="9" height="9" rx="2.5" fill="#ff375f"/>
               </symbol>
+              <!-- Camera bubble: round, mirrored camera view with a white rim. -->
+              <symbol id="cam" viewBox="0 0 40 40">
+                <clipPath id="cam-clip"><circle cx="20" cy="20" r="18.5"/></clipPath>
+                <linearGradient id="cam-bg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stop-color="#5a6b8c"/><stop offset="1" stop-color="#2a3246"/>
+                </linearGradient>
+                <g clip-path="url(#cam-clip)">
+                  <rect width="40" height="40" fill="url(#cam-bg)"/>
+                  <rect x="27" y="4" width="10" height="14" rx="1.5" fill="rgba(255,255,255,.12)"/>
+                  <path d="M6 44 C7 31 13 27 20 27 C27 27 33 31 34 44 Z" fill="#3d5f99"/>
+                  <circle cx="20" cy="17" r="7.5" fill="#e0b896"/>
+                  <path d="M12.6 15.5 C13 9.5 17 8 20.2 8 C24.5 8 27.6 10.6 27.4 15.6 C25.8 12.6 22 12 20 12 C17 12 14.6 12.8 12.6 15.5 Z" fill="#3a2a22"/>
+                </g>
+                <circle cx="20" cy="20" r="18.5" fill="none" stroke="#fff" stroke-width="2.4"/>
+              </symbol>
+              <!-- Window mode: holes in the dim layer for the back and the front window. -->
+              <mask id="cut-back">
+                <rect width="320" height="200" fill="#fff"/>
+                <rect x="156" y="30" width="138" height="98" rx="6" fill="#000"/>
+              </mask>
               <mask id="cut-window">
                 <rect width="320" height="200" fill="#fff"/>
                 <rect x="40" y="52" width="150" height="112" rx="6" fill="#000"/>
               </mask>
+              <!-- Area mode: the hole grows while the selection is dragged out. -->
               <mask id="cut-area">
                 <rect width="320" height="200" fill="#fff"/>
-                <rect x="132" y="62" width="128" height="72" fill="#000"/>
+                <rect x="132" y="62" width="128" height="72" fill="#000">
+                  <animate attributeName="width" values="0;0;128;128;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                  <animate attributeName="height" values="0;0;72;72;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                </rect>
               </mask>
             </defs>
           </svg>
 
           <figure class="mode">
-            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The whole Mac desktop inside a white recording frame">
+            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The whole Mac desktop, with a camera bubble, inside a white recording frame">
               <use href="#desk"/>
+              <use href="#cam" x="258" y="128" width="44" height="44"/>
               <rect x="2" y="2" width="316" height="196" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
-              <g transform="translate(10 166)">
-                <rect width="40" height="13" rx="6.5" fill="rgba(0,0,0,.6)"/>
-                <circle cx="9" cy="6.5" r="2.6" fill="#ff3b30"/>
-                <text x="15" y="9.3" class="scene-text">REC</text>
+              <g transform="translate(10 164)">
+                <rect width="58" height="14" rx="7" fill="rgba(0,0,0,.62)"/>
+                <circle cx="9" cy="7" r="2.8" fill="#ff3b30">
+                  <animate attributeName="opacity" values="1;0" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/>
+                </circle>
+                <text x="16" y="9.8" class="scene-text">REC <tspan class="scene-timer">00:00</tspan></text>
               </g>
             </svg>
             <figcaption>
               <h3>Screen</h3>
-              <p>Everything on one display, at its native resolution.</p>
+              <p>Everything on one display, at its native resolution — camera bubble included.</p>
             </figcaption>
           </figure>
 
           <figure class="mode">
-            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Every window dimmed except one, which is outlined in blue with its name and size">
+            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Moving the pointer over windows highlights them in blue; clicking Notes picks it for recording">
               <use href="#desk"/>
-              <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-window)"/>
-              <rect x="38.5" y="50.5" width="153" height="115" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
-              <g transform="translate(66 34)">
-                <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.7)"/>
-                <text x="49" y="9.2" text-anchor="middle" class="scene-text">Notes · 1280 × 800</text>
+              <!-- pointer over the back window first… -->
+              <g opacity="1">
+                <animate attributeName="opacity" values="1;0" keyTimes="0;0.45" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>
+                <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-back)"/>
+                <rect x="154.5" y="28.5" width="141" height="101" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
+                <g transform="translate(176 47)">
+                  <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
+                  <text x="49" y="9.2" text-anchor="middle" class="scene-text">Terminal · 1440 × 900</text>
+                </g>
               </g>
-              <g transform="translate(160 22)">
-                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.7)"/>
+              <!-- …then over Notes, which gets clicked -->
+              <g opacity="0">
+                <animate attributeName="opacity" values="0;1" keyTimes="0;0.45" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>
+                <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-window)"/>
+                <rect x="38.5" y="50.5" width="153" height="115" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
+                <g transform="translate(66 70)">
+                  <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
+                  <text x="49" y="9.2" text-anchor="middle" class="scene-text">Notes · 1280 × 800</text>
+                </g>
+              </g>
+              <g transform="translate(160 13)">
+                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
                 <text y="9.2" text-anchor="middle" class="scene-text">Click the window to record</text>
               </g>
-              <!-- cursor -->
-              <path d="M128 112 l0 15 l3.6 -3.4 l2.6 6 l2.6 -1.1 l-2.6 -5.8 l5 -0.3 z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
+              <!-- click ripple -->
+              <circle cx="129" cy="113" r="0" fill="none" stroke="#fff" stroke-width="1.6" opacity="0">
+                <animate attributeName="r" values="0;0;11;11" keyTimes="0;0.6;0.76;1" dur="4.5s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0;.95;0;0" keyTimes="0;0.6;0.76;1" dur="4.5s" repeatCount="indefinite"/>
+              </circle>
+              <!-- pointer -->
+              <g transform="translate(250 92)">
+                <animateTransform attributeName="transform" type="translate" values="250 92;250 92;128 112;128 112" keyTimes="0;0.2;0.5;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1"/>
+                <path d="M0 0 l0 15 l3.6 -3.4 l2.6 6 l2.6 -1.1 l-2.6 -5.8 l5 -0.3 z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
+              </g>
             </svg>
             <figcaption>
               <h3>Window</h3>
@@ -143,18 +192,26 @@
           </figure>
 
           <figure class="mode">
-            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The desktop dimmed, with a dashed rectangle selected, its size, and Cancel and Record buttons">
+            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Dragging out a rectangle over the desktop; a camera bubble sits inside it, with Cancel and Record buttons below">
               <use href="#desk"/>
+              <use href="#cam" x="222" y="96" width="34" height="34"/>
               <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-area)"/>
-              <rect x="132" y="62" width="128" height="72" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3.5"/>
-              <circle cx="132" cy="62" r="2.8" fill="#fff"/><circle cx="260" cy="62" r="2.8" fill="#fff"/>
-              <circle cx="132" cy="134" r="2.8" fill="#fff"/><circle cx="260" cy="134" r="2.8" fill="#fff"/>
-              <g transform="translate(160 22)">
-                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.7)"/>
+              <rect x="132" y="62" width="128" height="72" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3.5">
+                <animate attributeName="width" values="0;0;128;128;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                <animate attributeName="height" values="0;0;72;72;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+              </rect>
+              <g opacity="1">
+                <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.42;0.94" dur="5s" calcMode="discrete" repeatCount="indefinite"/>
+                <circle cx="132" cy="62" r="2.8" fill="#fff"/><circle cx="260" cy="62" r="2.8" fill="#fff"/>
+                <circle cx="132" cy="134" r="2.8" fill="#fff"/><circle cx="260" cy="134" r="2.8" fill="#fff"/>
+              </g>
+              <g transform="translate(160 13)">
+                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
                 <text y="9.2" text-anchor="middle" class="scene-text">Drag to select · Enter to record</text>
               </g>
-              <!-- glass toolbar under the selection -->
-              <g transform="translate(124 142)">
+              <!-- glass bar under the selection -->
+              <g transform="translate(124 142)" opacity="1">
+                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.44;0.52;0.9;0.94;1" dur="5s" repeatCount="indefinite"/>
                 <rect width="144" height="20" rx="10" fill="rgba(52,55,72,.9)" stroke="rgba(255,255,255,.3)" stroke-width=".8"/>
                 <text x="10" y="12.6" class="scene-text">1280 × 720</text>
                 <rect x="56" y="3.5" width="34" height="13" rx="6.5" fill="rgba(255,255,255,.16)"/>
@@ -162,6 +219,11 @@
                 <rect x="94" y="3.5" width="44" height="13" rx="6.5" fill="#ff3b30"/>
                 <circle cx="102" cy="10" r="2.2" fill="#fff"/>
                 <text x="119" y="12.3" text-anchor="middle" class="scene-text small">Record</text>
+              </g>
+              <!-- crosshair pointer dragging the corner -->
+              <g transform="translate(260 134)" stroke="#fff" stroke-width="1.2">
+                <animateTransform attributeName="transform" type="translate" values="132 62;132 62;260 134;260 134;132 62" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                <line x1="-6" y1="0" x2="6" y2="0"/><line x1="0" y1="-6" x2="0" y2="6"/>
               </g>
             </svg>
             <figcaption>
@@ -228,11 +290,21 @@
       if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       var start = Date.now();
       function pad(n) { return String(n).padStart(2, "0"); }
+      var mini = document.querySelectorAll(".scene-timer");
       setInterval(function () {
         var s = Math.floor((Date.now() - start) / 1000);
         el.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+        for (var i = 0; i < mini.length; i++) mini[i].textContent = pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
       }, 250);
     })();
+
+    // Reduced motion: freeze the mini scenes on a finished frame instead of looping.
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      document.querySelectorAll("svg.scene").forEach(function (svg) {
+        svg.setCurrentTime(2.6);
+        svg.pauseAnimations();
+      });
+    }
   </script>
 </body>
 </html>
