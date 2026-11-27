@@ -24,22 +24,126 @@
     });
   }
 
-  // Panel screenshot tilts toward the pointer.
-  var stage = document.querySelector(".shot-stage");
-  if (stage && !reduce && window.matchMedia("(pointer: fine)").matches) {
-    var img = stage.querySelector("img");
-    stage.addEventListener("pointermove", function (e) {
-      var r = img.getBoundingClientRect();
-      var x = (e.clientX - r.left) / r.width - 0.5;
-      var y = (e.clientY - r.top) / r.height - 0.5;
-      img.style.setProperty("--ry", (x * 10).toFixed(2) + "deg");
-      img.style.setProperty("--rx", (-y * 8).toFixed(2) + "deg");
+  // Working copy of Kadr's control panel (same rules as the app).
+  (function panel() {
+    var root = document.getElementById("kpanel");
+    if (!root) return;
+    var state = { mode: "screen", size: "0", fps: "60", format: "h264", quality: "medium" };
+    var NATIVE = [3024, 1964];               // Built-in Retina Display, 120 Hz
+    var GIF_WIDTH = { low: 480, medium: 720, high: 960 };
+    var summary = document.getElementById("kp-summary");
+    var toast = document.getElementById("kp-toast");
+    var toastTimer;
+
+    function say(text) {
+      toast.textContent = text;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2600);
+    }
+
+    function size() {
+      var h = Number(state.size);
+      if (!h) return NATIVE;
+      return [Math.round(NATIVE[0] * h / NATIVE[1] / 2) * 2, h];
+    }
+    function container() { return state.format === "prores" || Number(state.fps) > 60 ? "MOV" : "MP4"; }
+    function extension() { return state.format === "gif" ? "gif" : container().toLowerCase(); }
+
+    function render() {
+      root.querySelectorAll(".seg").forEach(function (seg) {
+        seg.querySelectorAll("button").forEach(function (b) {
+          b.setAttribute("aria-pressed", String(b.dataset.v === state[seg.dataset.name]));
+        });
+      });
+      root.querySelectorAll("[data-only]").forEach(function (row) { row.hidden = row.dataset.only !== state.mode; });
+      root.querySelectorAll("[data-hide-gif]").forEach(function (row) { row.hidden = state.format === "gif"; });
+      root.querySelector('.seg[data-name="quality"]').classList.toggle("disabled", state.format === "prores");
+      root.querySelectorAll("[data-audio]").forEach(function (row) { row.classList.toggle("disabled", state.format === "gif"); });
+
+      if (state.format === "gif") {
+        summary.textContent = "GIF · 20 FPS · up to " + GIF_WIDTH[state.quality] + " px wide · no sound";
+        return;
+      }
+      var s = size(), fps = Number(state.fps), sizeText;
+      if (state.mode === "window") sizeText = "window size";
+      else if (state.mode === "area") sizeText = "area 1280 × 720";
+      else sizeText = s[0] + " × " + s[1];
+      var px = state.mode === "screen" ? s : [1280, 720];
+      var codec = state.format === "prores" ? "ProRes"
+        : state.format === "hevc" || px[0] * px[1] * fps > 400000000 ? "HEVC" : "H.264";
+      summary.textContent = sizeText + " · " + fps + " FPS · " + codec + " in " + container();
+    }
+
+    root.querySelectorAll(".seg").forEach(function (seg) {
+      seg.addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        state[seg.dataset.name] = b.dataset.v;
+        render();
+      });
     });
-    stage.addEventListener("pointerleave", function () {
-      img.style.setProperty("--ry", "0deg");
-      img.style.setProperty("--rx", "0deg");
+
+    root.querySelectorAll(".switch").forEach(function (sw) {
+      sw.addEventListener("click", function () {
+        var on = sw.getAttribute("aria-checked") !== "true";
+        sw.setAttribute("aria-checked", String(on));
+        if (sw.id === "kp-cam") document.getElementById("kp-cam-note").hidden = !on;
+      });
     });
-  }
+
+    root.querySelectorAll(".kp-icon").forEach(function (b) {
+      b.title = b.dataset.tip;
+      b.addEventListener("click", function () { say(b.dataset.tip + "."); });
+    });
+
+    // Recording: Start → timer with Pause/Stop → Saved.
+    var rec = document.getElementById("kp-rec"), live = document.getElementById("kp-live");
+    var timeEl = document.getElementById("kp-time"), status = document.getElementById("kp-status");
+    var pauseLabel = document.getElementById("kp-pause-label");
+    var elapsed = 0, last = 0, ticking = null, paused = false;
+
+    function tick() {
+      var now = Date.now();
+      if (!paused) elapsed += now - last;
+      last = now;
+      var s = Math.floor(elapsed / 1000);
+      timeEl.textContent = pad(Math.floor(s / 60)) + ":" + pad(s % 60);
+    }
+    function setStatus(text, cls) {
+      status.textContent = text;
+      root.classList.remove("recording", "paused");
+      if (cls) root.classList.add(cls);
+    }
+
+    rec.addEventListener("click", function () {
+      if (state.mode === "window") say("In Kadr you'd now click the window to record.");
+      if (state.mode === "area") say("In Kadr you'd now drag out the area to record.");
+      elapsed = 0; last = Date.now(); paused = false;
+      pauseLabel.textContent = "Pause";
+      rec.hidden = true; live.hidden = false;
+      setStatus("Recording", "recording");
+      tick();
+      ticking = setInterval(tick, 200);
+      document.getElementById("kp-pause").focus();
+    });
+    document.getElementById("kp-pause").addEventListener("click", function () {
+      paused = !paused;
+      pauseLabel.textContent = paused ? "Resume" : "Pause";
+      setStatus(paused ? "Paused" : "Recording", paused ? "paused" : "recording");
+    });
+    document.getElementById("kp-stop").addEventListener("click", function () {
+      clearInterval(ticking);
+      var name = "Recording " + timeEl.textContent + "." + extension();
+      var trim = document.getElementById("kp-trim").getAttribute("aria-checked") === "true";
+      say("Saved “" + name + "” to Movies → Kadr" + (trim ? ", and the trim editor opens." : "."));
+      live.hidden = true; rec.hidden = false;
+      setStatus("Ready to record");
+      rec.focus();
+    });
+
+    render();
+  })();
 
   // Reveal on scroll: feature list lights up, shortcut keys press themselves.
   function pressKeys(container) {
