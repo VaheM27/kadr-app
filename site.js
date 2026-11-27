@@ -24,6 +24,69 @@
     });
   }
 
+  // Capture modes: Screen / Window / Area switch. Cycles by itself (with a progress
+  // bar on the active tab) while visible; a click picks a mode and stops the cycling.
+  (function modes() {
+    var bar = document.querySelector(".mode-switch");
+    if (!bar) return;
+    var tabs = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
+    var timer = null, visible = false, auto = !reduce;
+    var current = 0;
+
+    function show(i, restartScene) {
+      current = i;
+      tabs.forEach(function (tab, j) {
+        var on = j === i;
+        tab.setAttribute("aria-selected", String(on));
+        tab.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(tab.getAttribute("aria-controls"));
+        panel.hidden = !on;
+        if (on && restartScene && !reduce) {
+          var svg = panel.querySelector("svg.scene");
+          if (svg) { svg.setCurrentTime(0); svg.unpauseAnimations(); }
+        }
+      });
+      // restart the progress bar animation
+      var tab = tabs[i], prog = tab.querySelector(".tab-progress");
+      tab.style.setProperty("--dwell", tab.dataset.dwell + "s");
+      prog.style.animation = "none"; void prog.offsetWidth; prog.style.animation = "";
+      schedule();
+    }
+    function schedule() {
+      clearTimeout(timer);
+      if (!auto || !visible) return;
+      timer = setTimeout(function () { show((current + 1) % tabs.length, true); }, tabs[current].dataset.dwell * 1000);
+    }
+    function stopAuto() {
+      auto = false;
+      bar.classList.remove("autoplay");
+      clearTimeout(timer);
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { stopAuto(); show(i, true); });
+      tab.addEventListener("keydown", function (e) {
+        var d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        stopAuto();
+        var n = (i + d + tabs.length) % tabs.length;
+        show(n, true);
+        tabs[n].focus();
+      });
+    });
+
+    if (auto && "IntersectionObserver" in window) {
+      bar.classList.add("autoplay");
+      new IntersectionObserver(function (entries) {
+        var wasVisible = visible;
+        visible = entries[0].isIntersecting;
+        if (visible && !wasVisible) show(current, true);
+        if (!visible) clearTimeout(timer);
+      }, { threshold: 0.4 }).observe(document.querySelector(".mode-stage"));
+    }
+  })();
+
   // Working copy of Kadr's control panel (same rules as the app).
   (function panel() {
     var root = document.getElementById("kpanel");

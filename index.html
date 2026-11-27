@@ -166,7 +166,7 @@
 
       <section id="features" aria-labelledby="modes-title">
         <h2 id="modes-title">Pick exactly what ends up in the video</h2>
-        <div class="modes">
+        <div class="modes" id="modes">
           <!-- Shared pieces for the three mini Mac scenes below. -->
           <svg width="0" height="0" style="position:absolute" aria-hidden="true">
             <defs>
@@ -243,120 +243,124 @@
                 <rect width="320" height="200" fill="#fff"/>
                 <rect x="40" y="52" width="150" height="112" rx="6" fill="#000"/>
               </mask>
-              <!-- Area mode: the hole grows while the selection is dragged out. -->
-              <mask id="cut-area">
-                <rect width="320" height="200" fill="#fff"/>
-                <rect x="132" y="62" width="128" height="72" fill="#000">
-                  <animate attributeName="width" values="0;0;128;128;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
-                  <animate attributeName="height" values="0;0;72;72;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
-                </rect>
-              </mask>
             </defs>
           </svg>
 
-          <figure class="mode">
-            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The whole Mac desktop, with a camera bubble, inside a white recording frame">
-              <use href="#desk"/>
-              <use href="#cam" x="258" y="128" width="44" height="44"/>
-              <rect x="2" y="2" width="316" height="196" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
-              <g transform="translate(10 164)">
-                <rect width="58" height="14" rx="7" fill="rgba(0,0,0,.62)"/>
-                <circle cx="9" cy="7" r="2.8" fill="#ff3b30">
-                  <animate attributeName="opacity" values="1;0" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/>
+          <div class="mode-switch" role="tablist" aria-label="Capture mode">
+            <button type="button" role="tab" id="tab-screen" aria-controls="scene-screen" aria-selected="true" tabindex="0" data-mode="screen" data-dwell="6"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="10.5" rx="1.8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 14.5h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Screen</span><i class="tab-progress" aria-hidden="true"></i></button>
+            <button type="button" role="tab" id="tab-window" aria-controls="scene-window" aria-selected="false" tabindex="-1" data-mode="window" data-dwell="9"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="1.5" y="1.5" width="17" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M1.5 5h17" stroke="currentColor" stroke-width="1.5"/><circle cx="4" cy="3.3" r=".8" fill="currentColor"/><circle cx="6.3" cy="3.3" r=".8" fill="currentColor"/></svg><span>Window</span><i class="tab-progress" aria-hidden="true"></i></button>
+            <button type="button" role="tab" id="tab-area" aria-controls="scene-area" aria-selected="false" tabindex="-1" data-mode="area" data-dwell="10"><svg viewBox="0 0 20 16" aria-hidden="true"><rect x="2" y="2" width="16" height="12" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="3 2.2"/></svg><span>Area</span><i class="tab-progress" aria-hidden="true"></i></button>
+          </div>
+          <div class="mode-stage">
+            <figure class="mode-panel" id="scene-screen" role="tabpanel" aria-labelledby="tab-screen">
+              <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The whole Mac desktop, with a camera bubble, inside a white recording frame">
+                <use href="#desk"/>
+                <use href="#cam" x="258" y="128" width="44" height="44"/>
+                <rect x="2" y="2" width="316" height="196" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
+                <g transform="translate(10 164)">
+                  <rect width="58" height="14" rx="7" fill="rgba(0,0,0,.62)"/>
+                  <circle cx="9" cy="7" r="2.8" fill="#ff3b30">
+                    <animate attributeName="opacity" values="1;0" dur="1.4s" calcMode="discrete" repeatCount="indefinite"/>
+                  </circle>
+                  <text x="16" y="9.8" class="scene-text">REC <tspan class="scene-timer">00:00</tspan></text>
+                </g>
+              </svg>
+              <figcaption>
+                <p>Everything on one display, at its native resolution — camera bubble included.</p>
+              </figcaption>
+            </figure>
+            <figure class="mode-panel" id="scene-window" role="tabpanel" aria-labelledby="tab-window" hidden>
+              <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Moving the pointer over windows highlights them in blue; clicking Notes picks it for recording">
+                <use href="#desk"/>
+                <!-- pointer over the back window first… -->
+                <g opacity="1">
+                  <animate attributeName="opacity" values="1;0" keyTimes="0;0.45" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>
+                  <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-back)"/>
+                  <rect x="154.5" y="28.5" width="141" height="101" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
+                  <g transform="translate(176 47)">
+                    <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
+                    <text x="49" y="9.2" text-anchor="middle" class="scene-text">Terminal · 1440 × 900</text>
+                  </g>
+                </g>
+                <!-- …then over Notes, which gets clicked -->
+                <g opacity="0">
+                  <animate attributeName="opacity" values="0;1" keyTimes="0;0.45" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>
+                  <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-window)"/>
+                  <rect x="38.5" y="50.5" width="153" height="115" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
+                  <g transform="translate(66 70)">
+                    <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
+                    <text x="49" y="9.2" text-anchor="middle" class="scene-text">Notes · 1280 × 800</text>
+                  </g>
+                </g>
+                <g transform="translate(160 13)">
+                  <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
+                  <text y="9.2" text-anchor="middle" class="scene-text">Click the window to record</text>
+                </g>
+                <!-- click ripple -->
+                <circle cx="129" cy="113" r="0" fill="none" stroke="#fff" stroke-width="1.6" opacity="0">
+                  <animate attributeName="r" values="0;0;11;11" keyTimes="0;0.6;0.76;1" dur="4.5s" repeatCount="indefinite"/>
+                  <animate attributeName="opacity" values="0;.95;0;0" keyTimes="0;0.6;0.76;1" dur="4.5s" repeatCount="indefinite"/>
                 </circle>
-                <text x="16" y="9.8" class="scene-text">REC <tspan class="scene-timer">00:00</tspan></text>
-              </g>
-            </svg>
-            <figcaption>
-              <h3>Screen</h3>
-              <p>Everything on one display, at its native resolution — camera bubble included.</p>
-            </figcaption>
-          </figure>
-
-          <figure class="mode">
-            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Moving the pointer over windows highlights them in blue; clicking Notes picks it for recording">
-              <use href="#desk"/>
-              <!-- pointer over the back window first… -->
-              <g opacity="1">
-                <animate attributeName="opacity" values="1;0" keyTimes="0;0.45" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>
-                <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-back)"/>
-                <rect x="154.5" y="28.5" width="141" height="101" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
-                <g transform="translate(176 47)">
-                  <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
-                  <text x="49" y="9.2" text-anchor="middle" class="scene-text">Terminal · 1440 × 900</text>
+                <!-- pointer -->
+                <g transform="translate(250 92)">
+                  <animateTransform attributeName="transform" type="translate" values="250 92;250 92;128 112;128 112" keyTimes="0;0.2;0.5;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1"/>
+                  <path d="M0 0 l0 15 l3.6 -3.4 l2.6 6 l2.6 -1.1 l-2.6 -5.8 l5 -0.3 z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
                 </g>
-              </g>
-              <!-- …then over Notes, which gets clicked -->
-              <g opacity="0">
-                <animate attributeName="opacity" values="0;1" keyTimes="0;0.45" dur="4.5s" calcMode="discrete" repeatCount="indefinite"/>
-                <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-window)"/>
-                <rect x="38.5" y="50.5" width="153" height="115" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
-                <g transform="translate(66 70)">
-                  <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
-                  <text x="49" y="9.2" text-anchor="middle" class="scene-text">Notes · 1280 × 800</text>
+              </svg>
+              <figcaption>
+                <p>Click a window. It keeps recording even when something covers it.</p>
+              </figcaption>
+            </figure>
+            <figure class="mode-panel" id="scene-area" role="tabpanel" aria-labelledby="tab-area" hidden>
+              <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Dragging out a rectangle over the desktop; a camera bubble sits inside it, with Cancel and Record buttons below">
+                <defs>
+                <!-- Area mode: the hole grows while the selection is dragged out. -->
+                <mask id="cut-area">
+                  <rect width="320" height="200" fill="#fff"/>
+                  <rect x="132" y="62" width="128" height="72" fill="#000">
+                    <animate attributeName="width" values="0;0;128;128;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                    <animate attributeName="height" values="0;0;72;72;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                  </rect>
+                </mask>
+                </defs>
+                <use href="#desk"/>
+                <use href="#cam" x="222" y="96" width="34" height="34"/>
+                <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-area)"/>
+                <rect x="132" y="62" width="128" height="72" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3.5">
+                  <animate attributeName="width" values="0;0;128;128;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                  <animate attributeName="height" values="0;0;72;72;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                </rect>
+                <g opacity="1">
+                  <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.42;0.94" dur="5s" calcMode="discrete" repeatCount="indefinite"/>
+                  <circle cx="132" cy="62" r="2.8" fill="#fff"/><circle cx="260" cy="62" r="2.8" fill="#fff"/>
+                  <circle cx="132" cy="134" r="2.8" fill="#fff"/><circle cx="260" cy="134" r="2.8" fill="#fff"/>
                 </g>
-              </g>
-              <g transform="translate(160 13)">
-                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
-                <text y="9.2" text-anchor="middle" class="scene-text">Click the window to record</text>
-              </g>
-              <!-- click ripple -->
-              <circle cx="129" cy="113" r="0" fill="none" stroke="#fff" stroke-width="1.6" opacity="0">
-                <animate attributeName="r" values="0;0;11;11" keyTimes="0;0.6;0.76;1" dur="4.5s" repeatCount="indefinite"/>
-                <animate attributeName="opacity" values="0;.95;0;0" keyTimes="0;0.6;0.76;1" dur="4.5s" repeatCount="indefinite"/>
-              </circle>
-              <!-- pointer -->
-              <g transform="translate(250 92)">
-                <animateTransform attributeName="transform" type="translate" values="250 92;250 92;128 112;128 112" keyTimes="0;0.2;0.5;1" dur="4.5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1"/>
-                <path d="M0 0 l0 15 l3.6 -3.4 l2.6 6 l2.6 -1.1 l-2.6 -5.8 l5 -0.3 z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
-              </g>
-            </svg>
-            <figcaption>
-              <h3>Window</h3>
-              <p>Click a window. It keeps recording even when something covers it.</p>
-            </figcaption>
-          </figure>
-
-          <figure class="mode">
-            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Dragging out a rectangle over the desktop; a camera bubble sits inside it, with Cancel and Record buttons below">
-              <use href="#desk"/>
-              <use href="#cam" x="222" y="96" width="34" height="34"/>
-              <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-area)"/>
-              <rect x="132" y="62" width="128" height="72" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3.5">
-                <animate attributeName="width" values="0;0;128;128;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
-                <animate attributeName="height" values="0;0;72;72;0" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
-              </rect>
-              <g opacity="1">
-                <animate attributeName="opacity" values="0;1;0" keyTimes="0;0.42;0.94" dur="5s" calcMode="discrete" repeatCount="indefinite"/>
-                <circle cx="132" cy="62" r="2.8" fill="#fff"/><circle cx="260" cy="62" r="2.8" fill="#fff"/>
-                <circle cx="132" cy="134" r="2.8" fill="#fff"/><circle cx="260" cy="134" r="2.8" fill="#fff"/>
-              </g>
-              <g transform="translate(160 13)">
-                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
-                <text y="9.2" text-anchor="middle" class="scene-text">Drag to select · Enter to record</text>
-              </g>
-              <!-- glass bar under the selection -->
-              <g transform="translate(124 142)" opacity="1">
-                <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.44;0.52;0.9;0.94;1" dur="5s" repeatCount="indefinite"/>
-                <rect width="144" height="20" rx="10" fill="rgba(52,55,72,.9)" stroke="rgba(255,255,255,.3)" stroke-width=".8"/>
-                <text x="10" y="12.6" class="scene-text">1280 × 720</text>
-                <rect x="56" y="3.5" width="34" height="13" rx="6.5" fill="rgba(255,255,255,.16)"/>
-                <text x="73" y="12.3" text-anchor="middle" class="scene-text small">Cancel</text>
-                <rect x="94" y="3.5" width="44" height="13" rx="6.5" fill="#ff3b30"/>
-                <circle cx="102" cy="10" r="2.2" fill="#fff"/>
-                <text x="119" y="12.3" text-anchor="middle" class="scene-text small">Record</text>
-              </g>
-              <!-- crosshair pointer dragging the corner -->
-              <g transform="translate(260 134)" stroke="#fff" stroke-width="1.2">
-                <animateTransform attributeName="transform" type="translate" values="132 62;132 62;260 134;260 134;132 62" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
-                <line x1="-6" y1="0" x2="6" y2="0"/><line x1="0" y1="-6" x2="0" y2="6"/>
-              </g>
-            </svg>
-            <figcaption>
-              <h3>Area</h3>
-              <p>Drag a rectangle. <span class="app">Kadr</span> remembers it for next time.</p>
-            </figcaption>
-          </figure>
+                <g transform="translate(160 13)">
+                  <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.72)"/>
+                  <text y="9.2" text-anchor="middle" class="scene-text">Drag to select · Enter to record</text>
+                </g>
+                <!-- glass bar under the selection -->
+                <g transform="translate(124 142)" opacity="1">
+                  <animate attributeName="opacity" values="0;0;1;1;0;0" keyTimes="0;0.44;0.52;0.9;0.94;1" dur="5s" repeatCount="indefinite"/>
+                  <rect width="144" height="20" rx="10" fill="rgba(52,55,72,.9)" stroke="rgba(255,255,255,.3)" stroke-width=".8"/>
+                  <text x="10" y="12.6" class="scene-text">1280 × 720</text>
+                  <rect x="56" y="3.5" width="34" height="13" rx="6.5" fill="rgba(255,255,255,.16)"/>
+                  <text x="73" y="12.3" text-anchor="middle" class="scene-text small">Cancel</text>
+                  <rect x="94" y="3.5" width="44" height="13" rx="6.5" fill="#ff3b30"/>
+                  <circle cx="102" cy="10" r="2.2" fill="#fff"/>
+                  <text x="119" y="12.3" text-anchor="middle" class="scene-text small">Record</text>
+                </g>
+                <!-- crosshair pointer dragging the corner -->
+                <g transform="translate(260 134)" stroke="#fff" stroke-width="1.2">
+                  <animateTransform attributeName="transform" type="translate" values="132 62;132 62;260 134;260 134;132 62" keyTimes="0;0.08;0.42;0.94;1" dur="5s" repeatCount="indefinite" calcMode="spline" keySplines="0 0 1 1;.45 0 .25 1;0 0 1 1;0 0 1 1"/>
+                  <line x1="-6" y1="0" x2="6" y2="0"/><line x1="0" y1="-6" x2="0" y2="6"/>
+                </g>
+              </svg>
+              <figcaption>
+                <p>Drag a rectangle. <span class="app">Kadr</span> remembers it for next time.</p>
+              </figcaption>
+            </figure>
+          </div>
         </div>
       </section>
 
