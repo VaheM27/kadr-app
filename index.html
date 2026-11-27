@@ -7,6 +7,7 @@
   <meta name="description" content="Kadr is a free menu-bar screen recorder for macOS. Record the screen, a window or an area at up to 180 FPS, with camera, GIF and trimming.">
   <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="style.css">
+  <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
   <div class="wrap">
@@ -28,14 +29,26 @@
         <div class="rec-badge" aria-hidden="true"><i></i>REC <span id="timer">00:00:00</span></div>
         <div class="fps-badge" aria-hidden="true">180 FPS</div>
 
-        <img class="hero-icon" src="assets/icon.png" alt="Kadr icon">
-        <h1 id="title">Record your Mac as smoothly as you see it</h1>
-        <p class="lede">Kadr lives in the menu bar and records the whole screen, one window or any area — at your display's full refresh rate. Free, with no watermark.</p>
+        <div class="glow glow-red" aria-hidden="true"></div>
+        <div class="glow glow-blue" aria-hidden="true"></div>
+
+        <div class="wordmark">
+          <img class="hero-icon" src="assets/icon.png" alt="">
+          <div class="wordmark-text">
+            <h1 id="title" class="app-title">Kadr</h1>
+            <p class="app-kind">Screen recorder for Mac</p>
+          </div>
+        </div>
+        <p class="tagline">Record your Mac as smoothly as you see it.</p>
+        <p class="lede"><span class="app">Kadr</span> lives in the menu bar and records the whole screen, one window or any area, at your display's full refresh rate. Free, with no watermark.</p>
         <div class="cta">
-          <a class="btn btn-rec" href="download.html"><span class="dot"></span>Download for Mac</a>
+          <a class="btn btn-rec" href="download.html"><span class="dot"></span>Download Kadr</a>
           <small>Free. Needs macOS 26 or later on Apple silicon.</small>
         </div>
-        <img class="hero-shot" src="assets/panel.png" width="448" height="631" alt="Kadr's control panel: capture mode, display, frame rate, format, quality and audio switches">
+        <p class="name-note">The name comes from <i lang="ru">кадр</i> and <i lang="hy">կադր</i>, “frame” in Russian and Armenian.</p>
+        <div class="shot-stage">
+          <img class="hero-shot" src="assets/panel.png" width="448" height="631" alt="Kadr's control panel: capture mode, display, frame rate, format, quality and audio switches">
+        </div>
       </div>
 
       <section id="features" aria-labelledby="modes-title">
@@ -228,7 +241,7 @@
             </svg>
             <figcaption>
               <h3>Area</h3>
-              <p>Drag a rectangle. Kadr remembers it for next time.</p>
+              <p>Drag a rectangle. <span class="app">Kadr</span> remembers it for next time.</p>
             </figcaption>
           </figure>
         </div>
@@ -236,13 +249,13 @@
 
       <section aria-labelledby="features-title">
         <h2 id="features-title">Everything a quick recording needs</h2>
-        <ul class="features">
-          <li><b>Up to 180 FPS</b><span>Frame rates come from your display, so high-refresh monitors get their full smoothness.</span></li>
-          <li><b>Pause, then carry on</b><span>Pauses leave no gap in the video — it plays as one continuous take.</span></li>
-          <li><b>System audio and microphone</b><span>Turn each on separately. No extra drivers to install.</span></li>
-          <li><b>Camera bubble</b><span>A round camera view you can drag anywhere. Click it to change the size.</span></li>
-          <li><b>Trim right after recording</b><span>Cut the start and end in a QuickTime-style editor. Nothing gets re-encoded.</span></li>
-          <li><b>MP4, MOV, ProRes or GIF</b><span>H.264 for sharing, HEVC for smaller files, ProRes for editing, GIF for chats.</span></li>
+        <ul class="features" data-reveal>
+          <li style="--i:1"><b>Up to 180 FPS</b><span>Frame rates come from your display, so high-refresh monitors get their full smoothness.</span></li>
+          <li style="--i:2"><b>Pause, then carry on</b><span>Pauses leave no gap in the video — it plays as one continuous take.</span></li>
+          <li style="--i:3"><b>System audio and microphone</b><span>Turn each on separately. No extra drivers to install.</span></li>
+          <li style="--i:4"><b>Camera bubble</b><span>A round camera view you can drag anywhere. Click it to change the size.</span></li>
+          <li style="--i:5"><b>Trim right after recording</b><span>Cut the start and end in a QuickTime-style editor. Nothing gets re-encoded.</span></li>
+          <li style="--i:6"><b>MP4, MOV, ProRes or GIF</b><span>H.264 for sharing, HEVC for smaller files, ProRes for editing, GIF for chats.</span></li>
         </ul>
       </section>
 
@@ -252,13 +265,27 @@
             <h2 id="pill-title">Controls that stay out of the shot</h2>
             <p class="section-lede">While you record, a small glass bar shows the time, pause and stop. Move it anywhere — it never appears in the video.</p>
           </div>
-          <img src="assets/pill.png" width="264" height="74" alt="Recording bar showing 00:42 with pause and stop buttons">
+          <div class="pill-stage" id="pill-stage">
+            <div class="live-pill" id="pill" role="group" aria-label="Recording bar you can try">
+              <span class="grip" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="pill-dot" aria-hidden="true"></span>
+              <span class="pill-time" id="pill-time">00:00</span>
+              <button class="pill-btn" id="pill-pause" type="button" aria-label="Pause">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect class="i-pause" x="4" y="3" width="3" height="10" rx="1"/><rect class="i-pause" x="9" y="3" width="3" height="10" rx="1"/><path class="i-play" d="M5 3.2v9.6c0 .6.6.9 1.1.6l7.4-4.8c.5-.3.5-.9 0-1.2L6.1 2.6C5.6 2.3 5 2.6 5 3.2z"/></svg>
+              </button>
+              <button class="pill-btn stop" id="pill-stop" type="button" aria-label="Stop and save">
+                <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/></svg>
+              </button>
+            </div>
+            <div class="pill-toast" id="pill-toast" role="status" aria-live="polite"></div>
+            <p class="pill-hint">Try it: drag the bar, pause, stop.</p>
+          </div>
         </div>
       </section>
 
       <section id="shortcuts" aria-labelledby="keys-title">
         <h2 id="keys-title">Start from any app</h2>
-        <div class="keys">
+        <div class="keys" id="keys" data-reveal>
           <div class="key"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> Start or stop</div>
           <div class="key"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>P</kbd> Pause or resume</div>
           <div class="key"><kbd>⌘</kbd><kbd>,</kbd> Settings</div>
@@ -266,10 +293,10 @@
       </section>
 
       <section class="closing" aria-labelledby="closing-title">
-        <h2 id="closing-title">Kadr is free. Try it in a minute.</h2>
+        <h2 id="closing-title"><span class="app app-lg">Kadr</span> is free. Try it in a minute.</h2>
         <p class="section-lede" style="margin-inline:auto">English, Русский and Հայերեն built in.</p>
         <div class="cta">
-          <a class="btn btn-rec" href="download.html"><span class="dot"></span>Download for Mac</a>
+          <a class="btn btn-rec" href="download.html"><span class="dot"></span>Download Kadr</a>
         </div>
       </section>
     </main>
@@ -283,28 +310,6 @@
     </footer>
   </div>
 
-  <script>
-    // The one moving thing on the page: the viewfinder's REC timer.
-    (function () {
-      var el = document.getElementById("timer");
-      if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      var start = Date.now();
-      function pad(n) { return String(n).padStart(2, "0"); }
-      var mini = document.querySelectorAll(".scene-timer");
-      setInterval(function () {
-        var s = Math.floor((Date.now() - start) / 1000);
-        el.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
-        for (var i = 0; i < mini.length; i++) mini[i].textContent = pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
-      }, 250);
-    })();
-
-    // Reduced motion: freeze the mini scenes on a finished frame instead of looping.
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      document.querySelectorAll("svg.scene").forEach(function (svg) {
-        svg.setCurrentTime(2.6);
-        svg.pauseAnimations();
-      });
-    }
-  </script>
+  <script src="site.js" defer></script>
 </body>
 </html>
