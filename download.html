@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download Kadr</title>
+  <meta name="description" content="Download Kadr, the free menu-bar screen recorder for macOS.">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./"><img src="assets/icon.png" alt="">Kadr</a>
+      <nav><a href="https://github.com/VaheM27/kadr-app/releases">Releases</a></nav>
+    </header>
+
+    <main>
+      <div class="dl-hero">
+        <h1>Your download is starting</h1>
+        <p class="lede">Three quick steps and you're recording.</p>
+      </div>
+
+      <ol class="steps">
+        <li>
+          <h3>Move Kadr to Applications</h3>
+          <p>Open <code>Kadr.dmg</code> and drag Kadr onto the Applications folder.</p>
+        </li>
+        <li>
+          <h3>Open it and allow access</h3>
+          <p>Kadr isn't notarized by Apple yet. If macOS blocks it, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>.</p>
+          <p>Then turn on <b>Screen &amp; System Audio Recording</b> for Kadr and reopen it.</p>
+        </li>
+        <li>
+          <h3>Press ⌥⌘R to record</h3>
+          <p>Or click the ⏺ icon in the menu bar and choose what to record.</p>
+        </li>
+      </ol>
+
+      <p class="alt">
+        Download didn't start? <a id="direct" href="https://github.com/VaheM27/kadr-app/releases/latest/download/Kadr.dmg">Download Kadr directly</a>
+        <br>Needs macOS 26 or later on Apple silicon.
+      </p>
+    </main>
+
+    <footer>
+      <span>Kadr, made in Armenia</span>
+      <nav>
+        <a href="https://github.com/VaheM27/kadr-app/releases">All releases</a>
+        <a href="https://github.com/VaheM27/kadr-app/issues">Report a bug</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    // Start the download right away; the link above is the fallback.
+    window.addEventListener("load", function () {
+      setTimeout(function () { window.location.href = document.getElementById("direct").href; }, 400);
+    });
+  </script>
+</body>
+</html>

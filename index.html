@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kadr — screen recorder for Mac</title>
+  <meta name="description" content="Kadr is a free menu-bar screen recorder for macOS. Record the screen, a window or an area at up to 180 FPS, with camera, GIF and trimming.">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="./"><img src="assets/icon.png" alt="">Kadr</a>
+      <nav>
+        <a href="#features" class="hide-sm">Features</a>
+        <a href="#shortcuts" class="hide-sm">Shortcuts</a>
+        <a href="https://github.com/VaheM27/kadr-app/releases">Releases</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="viewfinder" aria-labelledby="title">
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner tr" aria-hidden="true"></span>
+        <span class="corner bl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+        <div class="rec-badge" aria-hidden="true"><i></i>REC <span id="timer">00:00:00</span></div>
+        <div class="fps-badge" aria-hidden="true">180 FPS</div>
+
+        <img class="hero-icon" src="assets/icon.png" alt="Kadr icon">
+        <h1 id="title">Record your Mac as smoothly as you see it</h1>
+        <p class="lede">Kadr lives in the menu bar and records the whole screen, one window or any area — at your display's full refresh rate. Free, with no watermark.</p>
+        <div class="cta">
+          <a class="btn btn-rec" href="download.html"><span class="dot"></span>Download for Mac</a>
+          <small>Free. Needs macOS 26 or later on Apple silicon.</small>
+        </div>
+        <img class="hero-shot" src="assets/panel.png" width="448" height="631" alt="Kadr's control panel: capture mode, display, frame rate, format, quality and audio switches">
+      </div>
+
+      <section id="features" aria-labelledby="modes-title">
+        <h2 id="modes-title">Pick exactly what ends up in the video</h2>
+        <div class="modes">
+          <div class="mode screen">
+            <div class="frame" aria-hidden="true"><span class="sel"></span></div>
+            <h3>Screen</h3>
+            <p>Everything on one display, at its native resolution.</p>
+          </div>
+          <div class="mode window">
+            <div class="frame" aria-hidden="true"><span class="sel"></span></div>
+            <h3>Window</h3>
+            <p>Click a window. It keeps recording even when something covers it.</p>
+          </div>
+          <div class="mode area">
+            <div class="frame" aria-hidden="true"><span class="sel"></span></div>
+            <h3>Area</h3>
+            <p>Drag a rectangle. Kadr remembers it for next time.</p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="features-title">
+        <h2 id="features-title">Everything a quick recording needs</h2>
+        <ul class="features">
+          <li><b>Up to 180 FPS</b><span>Frame rates come from your display, so high-refresh monitors get their full smoothness.</span></li>
+          <li><b>Pause, then carry on</b><span>Pauses leave no gap in the video — it plays as one continuous take.</span></li>
+          <li><b>System audio and microphone</b><span>Turn each on separately. No extra drivers to install.</span></li>
+          <li><b>Camera bubble</b><span>A round camera view you can drag anywhere. Click it to change the size.</span></li>
+          <li><b>Trim right after recording</b><span>Cut the start and end in a QuickTime-style editor. Nothing gets re-encoded.</span></li>
+          <li><b>MP4, MOV, ProRes or GIF</b><span>H.264 for sharing, HEVC for smaller files, ProRes for editing, GIF for chats.</span></li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="pill-title">
+        <div class="pill-row">
+          <div>
+            <h2 id="pill-title">Controls that stay out of the shot</h2>
+            <p class="section-lede">While you record, a small glass bar shows the time, pause and stop. Move it anywhere — it never appears in the video.</p>
+          </div>
+          <img src="assets/pill.png" width="264" height="74" alt="Recording bar showing 00:42 with pause and stop buttons">
+        </div>
+      </section>
+
+      <section id="shortcuts" aria-labelledby="keys-title">
+        <h2 id="keys-title">Start from any app</h2>
+        <div class="keys">
+          <div class="key"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>R</kbd> Start or stop</div>
+          <div class="key"><kbd>⌥</kbd><kbd>⌘</kbd><kbd>P</kbd> Pause or resume</div>
+          <div class="key"><kbd>⌘</kbd><kbd>,</kbd> Settings</div>
+        </div>
+      </section>
+
+      <section class="closing" aria-labelledby="closing-title">
+        <h2 id="closing-title">Kadr is free. Try it in a minute.</h2>
+        <p class="section-lede" style="margin-inline:auto">English, Русский and Հայերեն built in.</p>
+        <div class="cta">
+          <a class="btn btn-rec" href="download.html"><span class="dot"></span>Download for Mac</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span>Kadr, made in Armenia</span>
+      <nav>
+        <a href="https://github.com/VaheM27/kadr-app/releases">Releases</a>
+        <a href="https://github.com/VaheM27/kadr-app/issues">Report a bug</a>
+      </nav>
+    </footer>
+  </div>
+
+  <script>
+    // The one moving thing on the page: the viewfinder's REC timer.
+    (function () {
+      var el = document.getElementById("timer");
+      if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var start = Date.now();
+      function pad(n) { return String(n).padStart(2, "0"); }
+      setInterval(function () {
+        var s = Math.floor((Date.now() - start) / 1000);
+        el.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
+      }, 250);
+    })();
+  </script>
+</body>
+</html>
