@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Kadr</title>
+    <link>https://vahem27.github.io/kadr-app/</link>
+    <description>Updates for Kadr, the menu-bar screen recorder for macOS.</description>
+    <language>en</language>
+    <item>
+      <title>Version 0.2.0</title>
+      <pubDate>Fri, 27 Nov 2026 22:31:58 GMT</pubDate>
+      <sparkle:version>2</sparkle:version>
+      <sparkle:shortVersionString>0.2.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <link>https://github.com/VaheM27/kadr-app/releases/tag/v0.2.0</link>
+      <description><![CDATA[<ul><li>Automatic updates: Kadr now checks for new versions once a day</li><li>Settings window: language, open at login, recordings folder, About</li><li>Armenian and Russian translations</li><li>Fixed the menu-bar icon sometimes not opening the panel</li></ul>]]></description>
+      <enclosure url="https://github.com/VaheM27/kadr-app/releases/download/v0.2.0/Kadr-0.2.0.zip" type="application/octet-stream" sparkle:edSignature="N0YmuqX788xDaf7zWbPDVF1B6pDET/Tz/Tam6YpY+8rAdP52nKFBNUlotlLf5ifb2am0QvmjTmI1DKT2MwuqCw==" length="1783364"/>
+    </item>
+  </channel>
+</rss>
