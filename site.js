@@ -7,61 +7,61 @@
 
   // REC timers: the viewfinder badge and the one inside the Screen scene.
   var heroTimer = document.getElementById("timer");
-  var mini = document.querySelectorAll(".scene-timer");
   if (heroTimer && !reduce) {
     setInterval(function () {
       var s = Math.floor((Date.now() - start) / 1000);
       heroTimer.textContent = pad(Math.floor(s / 3600)) + ":" + pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
-      for (var i = 0; i < mini.length; i++) mini[i].textContent = pad(Math.floor(s / 60) % 60) + ":" + pad(s % 60);
     }, 250);
   }
 
-  // Mini Mac scenes: freeze on a finished frame when motion is reduced.
-  if (reduce) {
-    document.querySelectorAll("svg.scene").forEach(function (svg) {
-      svg.setCurrentTime(2.6);
-      svg.pauseAnimations();
-    });
-  }
-
-  // Capture modes: Screen / Window / Area switch. Cycles by itself (with a progress
-  // bar on the active tab) while visible; a click picks a mode and stops the cycling.
+  // Capture modes: Screen / Window / Area switch over real recordings of Kadr.
+  // While visible it plays each clip once and moves on (the active tab's bar tracks the
+  // clip); a click or arrow key picks a mode, stops the cycling and loops that clip.
   (function modes() {
     var bar = document.querySelector(".mode-switch");
     if (!bar) return;
     var tabs = Array.prototype.slice.call(bar.querySelectorAll('[role="tab"]'));
-    var timer = null, visible = false, auto = !reduce;
-    var current = 0;
+    var videos = tabs.map(function (tab) {
+      return document.getElementById(tab.getAttribute("aria-controls")).querySelector("video");
+    });
+    var visible = false, auto = !reduce, current = 0;
 
-    function show(i, restartScene) {
+    if (reduce) videos.forEach(function (v) { v.controls = true; });
+
+    function restartProgress(i) {
+      var tab = tabs[i], prog = tab.querySelector(".tab-progress"), v = videos[i];
+      var len = v.duration && isFinite(v.duration) ? v.duration : 12;
+      tab.style.setProperty("--dwell", len.toFixed(2) + "s");
+      prog.style.animation = "none"; void prog.offsetWidth; prog.style.animation = "";
+    }
+
+    function show(i, play) {
       current = i;
       tabs.forEach(function (tab, j) {
         var on = j === i;
         tab.setAttribute("aria-selected", String(on));
         tab.tabIndex = on ? 0 : -1;
-        var panel = document.getElementById(tab.getAttribute("aria-controls"));
-        panel.hidden = !on;
-        if (on && restartScene && !reduce) {
-          var svg = panel.querySelector("svg.scene");
-          if (svg) { svg.setCurrentTime(0); svg.unpauseAnimations(); }
-        }
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !on;
+        if (!on) videos[j].pause();
       });
-      // restart the progress bar animation
-      var tab = tabs[i], prog = tab.querySelector(".tab-progress");
-      tab.style.setProperty("--dwell", tab.dataset.dwell + "s");
-      prog.style.animation = "none"; void prog.offsetWidth; prog.style.animation = "";
-      schedule();
+      var v = videos[i];
+      v.loop = !auto;
+      if (play && !reduce) {
+        v.currentTime = 0;
+        var started = v.play();
+        if (started && started.catch) started.catch(function () {});
+      }
+      if (v.readyState >= 1) restartProgress(i);
+      else v.addEventListener("loadedmetadata", function once() { v.removeEventListener("loadedmetadata", once); if (current === i) restartProgress(i); });
     }
-    function schedule() {
-      clearTimeout(timer);
-      if (!auto || !visible) return;
-      timer = setTimeout(function () { show((current + 1) % tabs.length, true); }, tabs[current].dataset.dwell * 1000);
-    }
-    function stopAuto() {
-      auto = false;
-      bar.classList.remove("autoplay");
-      clearTimeout(timer);
-    }
+
+    videos.forEach(function (v, i) {
+      v.addEventListener("ended", function () {
+        if (auto && visible && i === current) show((current + 1) % tabs.length, true);
+      });
+    });
+
+    function stopAuto() { auto = false; bar.classList.remove("autoplay"); }
 
     tabs.forEach(function (tab, i) {
       tab.addEventListener("click", function () { stopAuto(); show(i, true); });
@@ -76,13 +76,13 @@
       });
     });
 
-    if (auto && "IntersectionObserver" in window) {
-      bar.classList.add("autoplay");
+    if (!reduce && "IntersectionObserver" in window) {
+      if (auto) bar.classList.add("autoplay");
       new IntersectionObserver(function (entries) {
-        var wasVisible = visible;
+        var was = visible;
         visible = entries[0].isIntersecting;
-        if (visible && !wasVisible) show(current, true);
-        if (!visible) clearTimeout(timer);
+        if (visible && !was) show(current, true);
+        if (!visible) videos[current].pause();
       }, { threshold: 0.4 }).observe(document.querySelector(".mode-stage"));
     }
   })();

@@ -523,7 +523,10 @@ kbd.pressed, .key:hover kbd {
 .mode-stage { width: min(880px, 100%); margin-top: 26px; }
 .mode-panel { margin: 0; }
 .mode-panel[hidden] { display: none; }
-.mode-panel .scene { border-radius: 18px; box-shadow: 0 0 0 1px var(--glass-edge), 0 40px 80px rgba(0,0,0,.45); }
+.scene-video {
+  display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: #2b2550;
+  border-radius: 18px; box-shadow: 0 0 0 1px var(--glass-edge), 0 40px 80px rgba(0,0,0,.45);
+}
 .mode-panel:not([hidden]) { animation: scene-in .45s ease-out; }
 @keyframes scene-in { from { opacity: 0; transform: translateY(8px) scale(.99); } }
 .mode-panel figcaption { margin-top: 20px; text-align: center; }
