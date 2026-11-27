@@ -41,21 +41,134 @@
       <section id="features" aria-labelledby="modes-title">
         <h2 id="modes-title">Pick exactly what ends up in the video</h2>
         <div class="modes">
-          <div class="mode screen">
-            <div class="frame" aria-hidden="true"><span class="sel"></span></div>
-            <h3>Screen</h3>
-            <p>Everything on one display, at its native resolution.</p>
-          </div>
-          <div class="mode window">
-            <div class="frame" aria-hidden="true"><span class="sel"></span></div>
-            <h3>Window</h3>
-            <p>Click a window. It keeps recording even when something covers it.</p>
-          </div>
-          <div class="mode area">
-            <div class="frame" aria-hidden="true"><span class="sel"></span></div>
-            <h3>Area</h3>
-            <p>Drag a rectangle. Kadr remembers it for next time.</p>
-          </div>
+          <!-- Shared pieces for the three mini Mac scenes below. -->
+          <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+            <defs>
+              <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2d3a8c"/>
+                <stop offset="0.55" stop-color="#6b4fa3"/>
+                <stop offset="1" stop-color="#c46d86"/>
+              </linearGradient>
+              <symbol id="desk" viewBox="0 0 320 200">
+                <rect width="320" height="200" fill="url(#wall)"/>
+                <!-- menu bar -->
+                <rect width="320" height="10" fill="rgba(255,255,255,.2)"/>
+                <circle cx="9" cy="5" r="2.2" fill="#fff"/>
+                <rect x="17" y="3.5" width="14" height="3" rx="1.5" fill="rgba(255,255,255,.75)"/>
+                <rect x="35" y="3.5" width="10" height="3" rx="1.5" fill="rgba(255,255,255,.55)"/>
+                <rect x="49" y="3.5" width="12" height="3" rx="1.5" fill="rgba(255,255,255,.55)"/>
+                <circle cx="262" cy="5" r="2.4" fill="none" stroke="#fff" stroke-width="1"/>
+                <circle cx="262" cy="5" r="1.1" fill="#fff"/>
+                <rect x="272" y="3.5" width="12" height="3" rx="1.5" fill="rgba(255,255,255,.55)"/>
+                <rect x="290" y="3.5" width="22" height="3" rx="1.5" fill="rgba(255,255,255,.75)"/>
+                <!-- back window (dark) -->
+                <rect x="156" y="30" width="138" height="98" rx="6" fill="#262836"/>
+                <rect x="156" y="30" width="138" height="13" rx="6" fill="#33364a"/>
+                <circle cx="164" cy="36.5" r="2" fill="#ff5f57"/><circle cx="171" cy="36.5" r="2" fill="#febc2e"/><circle cx="178" cy="36.5" r="2" fill="#28c840"/>
+                <rect x="166" y="54" width="70" height="4" rx="2" fill="#4a4e66"/>
+                <rect x="166" y="64" width="110" height="4" rx="2" fill="#3c3f54"/>
+                <rect x="166" y="74" width="96" height="4" rx="2" fill="#3c3f54"/>
+                <rect x="166" y="90" width="118" height="28" rx="4" fill="#30334a"/>
+                <!-- front window (light, "Notes") -->
+                <rect x="40" y="52" width="150" height="112" rx="6" fill="#fbfaf6"/>
+                <rect x="40" y="52" width="150" height="13" rx="6" fill="#e9e7e0"/>
+                <circle cx="48" cy="58.5" r="2" fill="#ff5f57"/><circle cx="55" cy="58.5" r="2" fill="#febc2e"/><circle cx="62" cy="58.5" r="2" fill="#28c840"/>
+                <rect x="52" y="74" width="62" height="5" rx="2.5" fill="#2b2b2b"/>
+                <rect x="52" y="86" width="124" height="3.5" rx="1.75" fill="#c9c6bd"/>
+                <rect x="52" y="94" width="116" height="3.5" rx="1.75" fill="#c9c6bd"/>
+                <rect x="52" y="102" width="120" height="3.5" rx="1.75" fill="#c9c6bd"/>
+                <rect x="52" y="110" width="84" height="3.5" rx="1.75" fill="#c9c6bd"/>
+                <rect x="52" y="124" width="124" height="3.5" rx="1.75" fill="#c9c6bd"/>
+                <rect x="52" y="132" width="100" height="3.5" rx="1.75" fill="#c9c6bd"/>
+                <!-- dock -->
+                <rect x="98" y="180" width="124" height="15" rx="5" fill="rgba(255,255,255,.24)"/>
+                <rect x="104" y="183" width="9" height="9" rx="2.5" fill="#4aa3ff"/>
+                <rect x="117" y="183" width="9" height="9" rx="2.5" fill="#ffd60a"/>
+                <rect x="130" y="183" width="9" height="9" rx="2.5" fill="#30d158"/>
+                <rect x="143" y="183" width="9" height="9" rx="2.5" fill="#ff9f0a"/>
+                <rect x="156" y="183" width="9" height="9" rx="2.5" fill="#bf5af2"/>
+                <rect x="169" y="183" width="9" height="9" rx="2.5" fill="#0e0f17"/>
+                <circle cx="173.5" cy="187.5" r="2" fill="#ff3b30"/>
+                <rect x="182" y="183" width="9" height="9" rx="2.5" fill="#8e8e93"/>
+                <rect x="195" y="183" width="9" height="9" rx="2.5" fill="#64d2ff"/>
+                <rect x="208" y="183" width="9" height="9" rx="2.5" fill="#ff375f"/>
+              </symbol>
+              <mask id="cut-window">
+                <rect width="320" height="200" fill="#fff"/>
+                <rect x="40" y="52" width="150" height="112" rx="6" fill="#000"/>
+              </mask>
+              <mask id="cut-area">
+                <rect width="320" height="200" fill="#fff"/>
+                <rect x="132" y="62" width="128" height="72" fill="#000"/>
+              </mask>
+            </defs>
+          </svg>
+
+          <figure class="mode">
+            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The whole Mac desktop inside a white recording frame">
+              <use href="#desk"/>
+              <rect x="2" y="2" width="316" height="196" rx="5" fill="none" stroke="#fff" stroke-width="3"/>
+              <g transform="translate(10 166)">
+                <rect width="40" height="13" rx="6.5" fill="rgba(0,0,0,.6)"/>
+                <circle cx="9" cy="6.5" r="2.6" fill="#ff3b30"/>
+                <text x="15" y="9.3" class="scene-text">REC</text>
+              </g>
+            </svg>
+            <figcaption>
+              <h3>Screen</h3>
+              <p>Everything on one display, at its native resolution.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="mode">
+            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="Every window dimmed except one, which is outlined in blue with its name and size">
+              <use href="#desk"/>
+              <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-window)"/>
+              <rect x="38.5" y="50.5" width="153" height="115" rx="7" fill="none" stroke="#0a84ff" stroke-width="3"/>
+              <g transform="translate(66 34)">
+                <rect width="98" height="13" rx="6.5" fill="rgba(0,0,0,.7)"/>
+                <text x="49" y="9.2" text-anchor="middle" class="scene-text">Notes · 1280 × 800</text>
+              </g>
+              <g transform="translate(160 22)">
+                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.7)"/>
+                <text y="9.2" text-anchor="middle" class="scene-text">Click the window to record</text>
+              </g>
+              <!-- cursor -->
+              <path d="M128 112 l0 15 l3.6 -3.4 l2.6 6 l2.6 -1.1 l-2.6 -5.8 l5 -0.3 z" fill="#111" stroke="#fff" stroke-width="1.1" stroke-linejoin="round"/>
+            </svg>
+            <figcaption>
+              <h3>Window</h3>
+              <p>Click a window. It keeps recording even when something covers it.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="mode">
+            <svg class="scene" viewBox="0 0 320 200" role="img" aria-label="The desktop dimmed, with a dashed rectangle selected, its size, and Cancel and Record buttons">
+              <use href="#desk"/>
+              <rect width="320" height="200" fill="rgba(8,9,16,.5)" mask="url(#cut-area)"/>
+              <rect x="132" y="62" width="128" height="72" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="5 3.5"/>
+              <circle cx="132" cy="62" r="2.8" fill="#fff"/><circle cx="260" cy="62" r="2.8" fill="#fff"/>
+              <circle cx="132" cy="134" r="2.8" fill="#fff"/><circle cx="260" cy="134" r="2.8" fill="#fff"/>
+              <g transform="translate(160 22)">
+                <rect x="-74" width="148" height="13" rx="6.5" fill="rgba(0,0,0,.7)"/>
+                <text y="9.2" text-anchor="middle" class="scene-text">Drag to select · Enter to record</text>
+              </g>
+              <!-- glass toolbar under the selection -->
+              <g transform="translate(124 142)">
+                <rect width="144" height="20" rx="10" fill="rgba(52,55,72,.9)" stroke="rgba(255,255,255,.3)" stroke-width=".8"/>
+                <text x="10" y="12.6" class="scene-text">1280 × 720</text>
+                <rect x="56" y="3.5" width="34" height="13" rx="6.5" fill="rgba(255,255,255,.16)"/>
+                <text x="73" y="12.3" text-anchor="middle" class="scene-text small">Cancel</text>
+                <rect x="94" y="3.5" width="44" height="13" rx="6.5" fill="#ff3b30"/>
+                <circle cx="102" cy="10" r="2.2" fill="#fff"/>
+                <text x="119" y="12.3" text-anchor="middle" class="scene-text small">Record</text>
+              </g>
+            </svg>
+            <figcaption>
+              <h3>Area</h3>
+              <p>Drag a rectangle. Kadr remembers it for next time.</p>
+            </figcaption>
+          </figure>
         </div>
       </section>
 
