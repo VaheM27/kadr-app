@@ -14,6 +14,14 @@ Requires **macOS 26** or later on Apple silicon.
 
 Get the latest `.dmg` from **[Releases](https://github.com/VaheM27/kadr-app/releases/latest)**, open it, and drag **Kadr** to **Applications**.
 
+### Homebrew
+
+```bash
+brew tap vahem27/tap
+brew trust vahem27/tap
+brew install --cask kadr
+```
+
 ### First launch
 
 Kadr isn't notarized by Apple yet, so macOS blocks the first launch:

@@ -538,3 +538,17 @@ kbd.pressed, .key:hover kbd {
 }
 
 #features > h2 { margin-inline: auto; text-align: center; }
+
+/* Homebrew instructions */
+.brew { margin: 34px auto 0; max-width: 520px; text-align: center; color: var(--muted); font-size: 15px; }
+.brew p { margin: 0; }
+.brew pre {
+  margin: 10px 0; padding: 14px 18px; text-align: left; overflow-x: auto;
+  background: rgba(0,0,0,.35); border: 1px solid var(--glass-edge); border-radius: 14px;
+}
+.brew pre code { font: 14px/1.6 ui-monospace, "SF Mono", Menlo, monospace; color: var(--frame); background: none; padding: 0; }
+.brew-note { font-size: 13px; }
+.inline-code {
+  font: 14px ui-monospace, "SF Mono", Menlo, monospace; color: var(--frame);
+  background: rgba(0,0,0,.3); padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+}
