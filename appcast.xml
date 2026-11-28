@@ -6,6 +6,16 @@
     <description>Updates for Kadr, the menu-bar screen recorder for macOS.</description>
     <language>en</language>
     <item>
+      <title>Version 0.2.3</title>
+      <pubDate>Sat, 28 Nov 2026 17:24:38 GMT</pubDate>
+      <sparkle:version>5</sparkle:version>
+      <sparkle:shortVersionString>0.2.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>26.0</sparkle:minimumSystemVersion>
+      <link>https://github.com/VaheM27/kadr-app/releases/tag/v0.2.3</link>
+      <description><![CDATA[<ul><li>Faster first recording with sound: Kadr wakes macOS audio early</li><li>If macOS audio is slow to answer, Kadr now says &quot;Waiting for audio…&quot; instead of just &quot;Starting…&quot;</li></ul>]]></description>
+      <enclosure url="https://github.com/VaheM27/kadr-app/releases/download/v0.2.3/Kadr-0.2.3.zip" type="application/octet-stream" sparkle:edSignature="gruagTtqls5W9AZ+Gn6p0YJYC6O5aELCpoCzq7NB9oEL4sV7IS3OehO5Vs0bFlbX1QmcNu6JfJFViRgm/fBEDA==" length="1790879"/>
+    </item>
+    <item>
       <title>Version 0.2.2</title>
       <pubDate>Sat, 28 Nov 2026 16:56:49 GMT</pubDate>
       <sparkle:version>4</sparkle:version>
